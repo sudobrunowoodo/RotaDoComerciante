@@ -25,6 +25,12 @@
                maxlength="200" required>
         <br><br>
 
+        <button type="button" id="btnLocalizacao">
+            Usar minha localização atual
+        </button>
+
+        <p id="mensagemLocalizacao" aria-live="polite"></p>
+
         Latitude:
         <input type="text" name="latitudeForm"
                value="{{ dados.get('latitudeForm', '') }}"
@@ -59,5 +65,81 @@
     <br>
 
     <a href="{{ url_for('localizacoes') }}">Voltar para Localização</a>
+
+    <script>
+        const botao = document.getElementById("btnLocalizacao");
+        const mensagem = document.getElementById("mensagemLocalizacao");
+
+        const campoLatitude = document.querySelector(
+            'input[name="latitudeForm"]'
+        );
+
+        const campoLongitude = document.querySelector(
+            'input[name="longitudeForm"]'
+        );
+
+        botao.addEventListener("click", function () {
+
+            if (!window.isSecureContext) {
+                mensagem.textContent =
+                    "A localização precisa ser acessada por HTTPS ou localhost.";
+                return;
+            }
+
+            if (!navigator.geolocation) {
+                mensagem.textContent =
+                    "Seu navegador não suporta localização.";
+                return;
+            }
+
+            mensagem.textContent =
+                "Solicitando permissão para acessar sua localização...";
+
+            botao.disabled = true;
+
+            navigator.geolocation.getCurrentPosition(
+
+                function (posicao) {
+
+                    campoLatitude.value =
+                        posicao.coords.latitude.toFixed(6);
+
+                    campoLongitude.value =
+                        posicao.coords.longitude.toFixed(6);
+
+                    mensagem.textContent =
+                        "Localização obtida com sucesso!";
+
+                    botao.disabled = false;
+                },
+
+                function (erro) {
+
+                    if (erro.code === 1) {
+                        mensagem.textContent =
+                            "Permissão de localização negada.";
+                    } else if (erro.code === 2) {
+                        mensagem.textContent =
+                            "Não foi possível encontrar sua localização.";
+                    } else if (erro.code === 3) {
+                        mensagem.textContent =
+                            "Tempo esgotado. Tente novamente.";
+                    } else {
+                        mensagem.textContent =
+                            "Ocorreu um erro ao obter a localização.";
+                    }
+
+                    botao.disabled = false;
+                },
+
+                {
+                    enableHighAccuracy: true,
+                    timeout: 15000,
+                    maximumAge: 0
+                }
+            );
+        });
+    </script>
+
 </body>
 </html>
