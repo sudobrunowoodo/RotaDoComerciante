@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block titulo %}Feirantes{% endblock %}
+
+{% block conteudo %}
+    <section class="topo-pagina">
+        <h1>Feirantes</h1>
+        <p>Quem já faz parte da Rota do Comerciante.</p>
+    </section>
+
+    <section class="secao secao-curta">
+        <div class="painel painel-estreito">
+            <dl class="dados">
+                {% for feirante in feirantes %}
+                    <div>
+                        <dt>{{ feirante.perfil.nome_barraca if feirante.perfil else "Banca sem nome" }}</dt>
+                        <dd>
+                            {{ feirante.nome }}
+                            <span class="etiqueta">{{ feirante.status }}</span>
+                        </dd>
+
+                        {% if feirante.id == current_user.id %}
+                            <dd class="ajuda">{{ feirante.email }}</dd>
+                            <dd class="acoes" style="margin-top: 12px;">
+                                <a class="botao botao-contorno botao-pequeno" href="{{ url_for('editar', id=feirante.id) }}">Editar conta</a>
+
+                                <form action="{{ url_for('deletar', id=feirante.id) }}" method="post"
+                                      onsubmit="return confirm('Apagar sua conta, produtos e localização?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="botao botao-perigo botao-pequeno" type="submit">Apagar conta</button>
+                                </form>
+                            </dd>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <p>Nenhum feirante cadastrado.</p>
+                {% endfor %}
+            </dl>
+
+            <div class="acoes">
+                <a class="botao" href="{{ url_for('meus_produtos') }}">Meus produtos</a>
+                <a class="botao botao-contorno" href="{{ url_for('localizacoes') }}">Minha localização</a>
+            </div>
+        </div>
+
+        <a class="voltar-link" href="{{ url_for('perfil') }}">← Voltar para o perfil</a>
+    </section>
+{% endblock %}

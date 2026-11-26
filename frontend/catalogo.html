@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block titulo %}Produtos{% endblock %}
+
+{% block conteudo %}
+    <section class="topo-pagina">
+        <h1>Produtos</h1>
+        <p>O que as bancas do Crato têm hoje.</p>
+    </section>
+
+    <section class="secao secao-curta">
+        <form class="filtros" method="get" action="{{ url_for('produtos') }}" role="search">
+            <input type="search" name="busca" value="{{ busca }}"
+                   placeholder="Buscar produto (ex.: queijo, tapioca)"
+                   aria-label="Buscar produto">
+
+            <select name="categoria" aria-label="Categoria">
+                <option value="">Todas as categorias</option>
+                {% for item in categorias %}
+                    <option value="{{ item }}" {% if item == categoria %}selected{% endif %}>{{ item }}</option>
+                {% endfor %}
+            </select>
+
+            <button class="botao" type="submit">Buscar</button>
+        </form>
+
+        {% if produtos %}
+            <div class="grade">
+                {% for produto in produtos %}
+                    <a class="cartao-item" href="{{ url_for('comerciante', id=produto.feirante.id) }}">
+                        {% if produto.foto %}
+                            <img src="{{ produto.foto }}" alt="{{ produto.nome }}" loading="lazy">
+                        {% else %}
+                            <div class="sem-foto" aria-hidden="true">
+                                <svg class="logo"><use href="#logo-barraca"/></svg>
+                            </div>
+                        {% endif %}
+
+                        <div class="cartao-corpo">
+                            <h3>{{ produto.nome }}</h3>
+                            <span class="preco">R$ {{ "%.2f"|format(produto.preco)|replace(".", ",") }}</span>
+                            {% if produto.descricao %}
+                                <p>{{ produto.descricao }}</p>
+                            {% endif %}
+                            <p>
+                                Vendido por
+                                <strong>{{ produto.feirante.perfil.nome_barraca if produto.feirante.perfil else produto.feirante.nome }}</strong>
+                            </p>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="vazio">
+                {% if busca or categoria %}
+                    Nenhum produto encontrado com esse filtro.
+                    <a href="{{ url_for('produtos') }}">Ver todos</a>
+                {% else %}
+                    Ainda não há produtos cadastrados. Volte em breve!
+                {% endif %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

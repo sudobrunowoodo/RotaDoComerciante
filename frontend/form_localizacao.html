@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% set titulo_pagina = "Editar localização" if localizacao else "Cadastrar localização" %}
+
+{% block titulo %}{{ titulo_pagina }}{% endblock %}
+
+{% block conteudo %}
+    <section class="topo-pagina">
+        <h1>{{ titulo_pagina }}</h1>
+        <p>Diga onde e quando a sua banca funciona.</p>
+    </section>
+
+    <section class="secao secao-curta">
+        <div class="painel painel-estreito">
+            {% if erro %}
+                <p class="mensagem mensagem-erro">{{ erro }}</p>
+            {% endif %}
+
+            <form method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="campo">
+                    <label for="endereco">Endereço</label>
+                    <input type="text" id="endereco" name="enderecoForm"
+                           value="{{ dados.get('enderecoForm', '') }}"
+                           placeholder="Ex.: Praça Siqueira Campos"
+                           maxlength="200" required>
+                </div>
+
+                <div class="campo">
+                    <button class="botao botao-contorno botao-pequeno" type="button" id="btnLocalizacao">
+                        📍 Usar minha localização atual
+                    </button>
+                    <p class="ajuda" id="mensagemLocalizacao" aria-live="polite"></p>
+                </div>
+
+                <div class="linha-campos">
+                    <div class="campo">
+                        <label for="latitude">Latitude</label>
+                        <input type="text" id="latitude" name="latitudeForm"
+                               value="{{ dados.get('latitudeForm', '') }}"
+                               placeholder="-7.2131" inputmode="decimal" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="longitude">Longitude</label>
+                        <input type="text" id="longitude" name="longitudeForm"
+                               value="{{ dados.get('longitudeForm', '') }}"
+                               placeholder="-39.3153" inputmode="decimal" required>
+                    </div>
+                </div>
+
+                <div class="linha-campos">
+                    <div class="campo">
+                        <label for="abertura">Abre às</label>
+                        <input type="time" id="abertura" name="aberturaForm"
+                               value="{{ dados.get('aberturaForm', '') }}" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="fechamento">Fecha às</label>
+                        <input type="time" id="fechamento" name="fechamentoForm"
+                               value="{{ dados.get('fechamentoForm', '') }}" required>
+                    </div>
+                </div>
+
+                <p class="ajuda" style="margin: -6px 0 20px;">Se fechar depois da meia-noite, é só colocar o horário normalmente (ex.: 18:00 às 02:00).</p>
+
+                <div class="acoes">
+                    <button class="botao" type="submit">{{ "Salvar alterações" if localizacao else "Cadastrar localização" }}</button>
+                    <a class="botao botao-contorno" href="{{ url_for('localizacoes') }}">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        const botaoLocalizacao = document.getElementById("btnLocalizacao");
+        const mensagem = document.getElementById("mensagemLocalizacao");
+        const campoLatitude = document.getElementById("latitude");
+        const campoLongitude = document.getElementById("longitude");
+
+        botaoLocalizacao.addEventListener("click", function () {
+
+            if (!window.isSecureContext) {
+                mensagem.textContent = "A localização precisa ser acessada por HTTPS ou localhost.";
+                return;
+            }
+
+            if (!navigator.geolocation) {
+                mensagem.textContent = "Seu navegador não suporta localização.";
+                return;
+            }
+
+            mensagem.textContent = "Solicitando permissão para acessar sua localização...";
+            botaoLocalizacao.disabled = true;
+
+            navigator.geolocation.getCurrentPosition(
+
+                function (posicao) {
+                    campoLatitude.value = posicao.coords.latitude.toFixed(6);
+                    campoLongitude.value = posicao.coords.longitude.toFixed(6);
+                    mensagem.textContent = "Localização obtida com sucesso!";
+                    botaoLocalizacao.disabled = false;
+                },
+
+                function (erro) {
+                    if (erro.code === 1) {
+                        mensagem.textContent = "Permissão de localização negada.";
+                    } else if (erro.code === 2) {
+                        mensagem.textContent = "Não foi possível encontrar sua localização.";
+                    } else if (erro.code === 3) {
+                        mensagem.textContent = "Tempo esgotado. Tente novamente.";
+                    } else {
+                        mensagem.textContent = "Ocorreu um erro ao obter a localização.";
+                    }
+
+                    botaoLocalizacao.disabled = false;
+                },
+
+                {
+                    enableHighAccuracy: true,
+                    timeout: 15000,
+                    maximumAge: 0
+                }
+            );
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% set nome_banca = feirante.perfil.nome_barraca if feirante.perfil else feirante.nome %}
+
+{% block titulo %}{{ nome_banca }}{% endblock %}
+
+{% block estilo %}
+    <style>
+        .info-banca {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+        .info-banca h3 { font-size: 1.3rem; color: var(--verde); margin-bottom: 6px; }
+        .info-banca p { margin: 0; }
+        .secao h2.subtitulo-secao { font-size: 1.9rem; }
+    </style>
+{% endblock %}
+
+{% block conteudo %}
+    <section class="topo-pagina">
+        <h1>{{ nome_banca }}</h1>
+        {% if feirante.perfil %}
+            <p>{{ feirante.perfil.categoria }}</p>
+        {% endif %}
+    </section>
+
+    <section class="secao secao-curta">
+        <div class="info-banca">
+            <div class="painel">
+                <h3>Sobre a banca</h3>
+                <p>{{ feirante.perfil.descricao if feirante.perfil else "Este comerciante ainda não contou sobre a banca." }}</p>
+                <p style="margin-top: 10px; color: var(--tinta-suave);">Responsável: {{ feirante.nome }}</p>
+            </div>
+
+            <div class="painel">
+                <h3>Onde encontrar</h3>
+                {% if feirante.localizacao %}
+                    <p>📍 {{ feirante.localizacao.endereco }}</p>
+                    <p>🕒 {{ feirante.localizacao.hora_abertura }} às {{ feirante.localizacao.hora_fechamento }}
+                        {% if feirante.localizacao.hora_fechamento < feirante.localizacao.hora_abertura %}(dia seguinte){% endif %}
+                    </p>
+                    <p style="margin-top: 10px;">
+                        <a href="https://www.openstreetmap.org/?mlat={{ feirante.localizacao.latitude }}&mlon={{ feirante.localizacao.longitude }}#map=18/{{ feirante.localizacao.latitude }}/{{ feirante.localizacao.longitude }}"
+                           target="_blank" rel="noopener">Abrir no mapa</a>
+                    </p>
+                {% else %}
+                    <p>Local ainda não informado.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <h2 class="subtitulo-secao">Produtos</h2>
+
+        {% if feirante.produtos %}
+            <div class="grade">
+                {% for produto in feirante.produtos|sort(attribute="nome") %}
+                    <div class="cartao-item">
+                        {% if produto.foto %}
+                            <img src="{{ produto.foto }}" alt="{{ produto.nome }}" loading="lazy">
+                        {% else %}
+                            <div class="sem-foto" aria-hidden="true">
+                                <svg class="logo"><use href="#logo-barraca"/></svg>
+                            </div>
+                        {% endif %}
+
+                        <div class="cartao-corpo">
+                            <h3>{{ produto.nome }}</h3>
+                            <span class="preco">R$ {{ "%.2f"|format(produto.preco)|replace(".", ",") }}</span>
+                            {% if produto.descricao %}
+                                <p>{{ produto.descricao }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="vazio">Este comerciante ainda não cadastrou produtos.</div>
+        {% endif %}
+
+        <p style="margin-top: 32px;"><a href="{{ url_for('comerciantes') }}">← Voltar para Comerciantes</a></p>
+    </section>
+{% endblock %}

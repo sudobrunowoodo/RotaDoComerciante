@@ -158,10 +158,16 @@
         <h1>Cadastro de Comerciante</h1>
         <p class="subtitulo">Registre sua barraca com a gente</p>
 
+        {% if erro %}
+            <p class="subtitulo" style="color: #B3261E;">{{ erro }}</p>
+        {% endif %}
+
         <form action="/registrar" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="campo">
                 <label for="nome">Nome</label>
                 <input type="text" id="nome" name="nomeForm"
+                       value="{{ dados.get('nomeForm', '') }}" maxlength="80"
                        placeholder="Seu nome completo"
                        autocomplete="name" required>
             </div>
@@ -169,13 +175,14 @@
             <div class="campo">
                 <label for="email">E-mail</label>
                 <input type="email" id="email" name="emailForm"
+                       value="{{ dados.get('emailForm', '') }}" maxlength="120"
                        placeholder="seu@email.com"
                        autocomplete="email" required>
             </div>
 
             <div class="campo">
                 <label for="senha">Senha</label>
-                <input type="password" id="senha" name="senhaForm"
+                <input type="password" id="senha" name="senhaForm" minlength="6"
                        placeholder="Crie uma senha"
                        autocomplete="new-password" required>
             </div>
@@ -183,6 +190,7 @@
             <div class="campo">
                 <label for="cnpj">CNPJ (Somente números)</label>
                 <input type="text" id="cnpj" name="cnpjForm"
+                       value="{{ dados.get('cnpjForm', '') }}" maxlength="18"
                        placeholder="00.000.000/0000-00"
                        autocomplete="off" required>
             </div>
@@ -190,7 +198,7 @@
             <button type="submit">Cadastrar</button>
         </form>
 
-        <a class="voltar" href="/">Voltar para o menu inical</a>
+        <a class="voltar" href="/">Voltar para o menu inicial</a>
     </main>
 </body>
 </html>

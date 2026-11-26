@@ -5,8 +5,9 @@ class Feirantes (db.Model, UserMixin):
     __tablename__ = 'feirantes'
     id = db.Column(db.Integer, primary_key=True)
     nome = db.Column(db.String(80), nullable=False)
-    email = db.Column(db.String(120), nullable=False)
+    email = db.Column(db.String(120), nullable=False, unique=True)
     senha = db.Column(db.String(120), nullable=False)
+    cnpj = db.Column(db.String(14), nullable=False, unique=True)
     status = db.Column(db.String(20), nullable=False, default='ativo')
     
 
@@ -16,10 +17,20 @@ class Feirantes (db.Model, UserMixin):
 class Perfil_feirantes(db.Model):
     __tablename__ = 'perfil_feirantes'
     id = db.Column(db.Integer, primary_key=True)    
-    feirante_id = db.Column(db.Integer, db.ForeignKey('feirantes.id'), nullable=False)
+    feirante_id = db.Column(db.Integer, db.ForeignKey('feirantes.id'), nullable=False, unique=True)
     nome_barraca = db.Column(db.String(80), nullable=False)
     descricao = db.Column(db.String(200), nullable=False)
     categoria = db.Column(db.String(80), nullable=False)
+
+    feirante = db.relationship(
+        'Feirantes',
+        backref=db.backref(
+            'perfil',
+            cascade='all, delete-orphan',
+            uselist=False,
+            single_parent=True
+        )
+    )
     
     def __repr__(self):
         return f"<{self.nome_barraca}>"

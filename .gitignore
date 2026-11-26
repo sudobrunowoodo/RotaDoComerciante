@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Banco de dados local (nunca subir para o GitHub)
+backend/instance/
+*.db
+
+# Variáveis de ambiente
+.env

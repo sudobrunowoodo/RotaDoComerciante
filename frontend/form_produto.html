@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% set titulo_pagina = "Editar produto" if produto else "Cadastrar produto" %}
+
+{% block titulo %}{{ titulo_pagina }}{% endblock %}
+
+{% block estilo %}
+    <style>
+        .previa {
+            display: none;
+            width: 100%;
+            max-height: 220px;
+            margin-top: 10px;
+            object-fit: cover;
+            border: 2px solid var(--borda);
+            border-radius: 12px;
+        }
+    </style>
+{% endblock %}
+
+{% block conteudo %}
+    <section class="topo-pagina">
+        <h1>{{ titulo_pagina }}</h1>
+        <p>Preencha os dados que o cliente vai ver.</p>
+    </section>
+
+    <section class="secao secao-curta">
+        <div class="painel painel-estreito">
+            {% if erro %}
+                <p class="mensagem mensagem-erro">{{ erro }}</p>
+            {% endif %}
+
+            <form method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="campo">
+                    <label for="nome">Nome</label>
+                    <input type="text" id="nome" name="nomeForm"
+                           value="{{ dados.get('nomeForm', '') }}"
+                           placeholder="Ex.: Tapioca de queijo"
+                           maxlength="80" required>
+                </div>
+
+                <div class="campo">
+                    <label for="descricao">Descrição</label>
+                    <textarea id="descricao" name="descricaoForm" maxlength="200"
+                              placeholder="Opcional">{{ dados.get('descricaoForm', '') }}</textarea>
+                </div>
+
+                <div class="campo">
+                    <label for="preco">Preço (R$)</label>
+                    <input type="text" id="preco" name="precoForm"
+                           value="{{ dados.get('precoForm', '') }}"
+                           placeholder="10,50" inputmode="decimal" required>
+                </div>
+
+                <div class="campo">
+                    <label for="foto">Foto (link)</label>
+                    <input type="url" id="foto" name="fotoForm"
+                           value="{{ dados.get('fotoForm', '') }}"
+                           placeholder="https://..." maxlength="255">
+                    <p class="ajuda">Opcional. Cole o link de uma imagem que comece com https://</p>
+                    <img id="previa" class="previa" alt="Prévia da foto">
+                </div>
+
+                <div class="acoes">
+                    <button class="botao" type="submit">{{ "Salvar alterações" if produto else "Cadastrar produto" }}</button>
+                    <a class="botao botao-contorno" href="{{ url_for('meus_produtos') }}">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        const campoFoto = document.getElementById("foto");
+        const previa = document.getElementById("previa");
+
+        function atualizarPrevia() {
+            const link = campoFoto.value.trim();
+
+            if (link.startsWith("http://") || link.startsWith("https://")) {
+                previa.src = link;
+                previa.style.display = "block";
+            } else {
+                previa.removeAttribute("src");
+                previa.style.display = "none";
+            }
+        }
+
+        previa.addEventListener("error", function () {
+            previa.style.display = "none";
+        });
+
+        campoFoto.addEventListener("input", atualizarPrevia);
+        atualizarPrevia();
+    </script>
+{% endblock %}

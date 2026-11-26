@@ -1,16 +1,87 @@
 from datetime import datetime
 from math import isfinite
+import re
 import requests
 
+
+def limpar_cnpj(cnpj):
+    return re.sub(r"\D", "", cnpj or "")
+
+
 def verificar_cnpj(cnpj):
-    resposta = requests.get(
-        f'https://brasilapi.com.br/api/cnpj/v1/{cnpj}'
-    )
+
+    try:
+        resposta = requests.get(
+            f'https://brasilapi.com.br/api/cnpj/v1/{cnpj}',
+            timeout=10
+        )
+    except requests.RequestException:
+        return None
 
     if resposta.status_code == 200:
         return resposta.json().get('descricao_situacao_cadastral') == 'ATIVA'
 
-    return False
+    if resposta.status_code in (400, 404):
+        return False
+
+    return None
+
+
+def validar_feirante(nome, email, senha, cnpj):
+
+    if nome == "":
+        return "Informe o nome."
+
+    if len(nome) > 80:
+        return "O nome deve ter no máximo 80 caracteres."
+
+    if email == "":
+        return "Informe o e-mail."
+
+    if len(email) > 120:
+        return "O e-mail deve ter no máximo 120 caracteres."
+
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        return "E-mail inválido."
+
+    if senha is not None and len(senha) < 6:
+        return "A senha deve ter pelo menos 6 caracteres."
+
+    if cnpj is not None and len(cnpj) != 14:
+        return "O CNPJ deve ter 14 números."
+
+    return None
+
+
+CATEGORIAS = [
+    "Frutas e verduras",
+    "Comidas e bebidas",
+    "Artesanato",
+    "Roupas e acessórios",
+    "Temperos e grãos",
+    "Outros"
+]
+
+
+def validar_perfil(nome_barraca, categoria, descricao):
+
+    if nome_barraca == "":
+        return "Informe o nome da barraca."
+
+    if len(nome_barraca) > 80:
+        return "O nome da barraca deve ter no máximo 80 caracteres."
+
+    if categoria not in CATEGORIAS:
+        return "Escolha uma categoria."
+
+    if descricao == "":
+        return "Conte um pouco sobre a sua barraca."
+
+    if len(descricao) > 200:
+        return "A descrição deve ter no máximo 200 caracteres."
+
+    return None
+
 
 def validar_produto(nome, descricao, preco_texto, foto):
 
@@ -25,6 +96,9 @@ def validar_produto(nome, descricao, preco_texto, foto):
 
     if len(foto) > 255:
         return "A foto deve ter no máximo 255 caracteres."
+
+    if foto != "" and not foto.startswith(("http://", "https://")):
+        return "O link da foto deve começar com http:// ou https://."
 
     try:
         preco = float(preco_texto.replace(",", "."))
@@ -81,7 +155,7 @@ def validar_localizacao(
     abertura = datetime.strptime(hora_abertura, "%H:%M").time()
     fechamento = datetime.strptime(hora_fechamento, "%H:%M").time()
 
-    if abertura >= fechamento:
-        return "A abertura deve ser anterior ao fechamento."
+    if abertura == fechamento:
+        return "A abertura e o fechamento não podem ser no mesmo horário."
 
     return None

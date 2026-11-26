@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Rota do Comerciante{% endblock %} | Rota do Comerciante</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+
+    {% block cabecalho %}{% endblock %}
+
+    <style>
+        :root {
+            --laranja: #F25C05;
+            --laranja-hero: #EF5700;
+            --laranja-escuro: #D44C00;
+            --laranja-claro: #FFF1E8;
+            --verde: #2E7D32;
+            --tinta: #3A1D0A;
+            --tinta-suave: #7A5A47;
+            --borda: #F0D5C3;
+            --branco: #FFFFFF;
+            --altura-topo: 78px;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+                        background: var(--branco);
+            color: var(--tinta);
+            font-family: "Nunito", "Segoe UI", Arial, sans-serif;
+            line-height: 1.6;
+        }
+
+        a { color: inherit; }
+        h1, h2, h3 {
+            font-family: "Lilita One", "Arial Black", Impact, sans-serif;
+            font-weight: 400;
+            line-height: 1.15;
+            margin: 0;
+        }
+
+        .logo { display: block; }
+        .logo-branca { --c1: #fff; --c2: #fff; }
+
+        .topo {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            align-items: stretch;
+            height: var(--altura-topo);
+            background: var(--branco);
+            border-bottom: 1px solid var(--borda);
+        }
+
+        .marca {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 22px;
+            text-decoration: none;
+        }
+        .marca .logo { width: 54px; height: 54px; }
+        .marca-nome {
+            font-family: "Lilita One", "Arial Black", Impact, sans-serif;
+            font-size: 1.1rem;
+            line-height: 1.05;
+            color: var(--tinta);
+        }
+        .marca-lema {
+            padding-left: 14px;
+            margin-left: 2px;
+            border-left: 2px solid var(--verde);
+            color: var(--verde);
+            font-weight: 700;
+            align-self: center;
+            line-height: 1.2;
+        }
+
+        .menu {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+        }
+        .menu a {
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.05rem;
+            padding: 6px 0;
+            border-bottom: 3px solid transparent;
+            transition: color 0.2s, border-color 0.2s;
+        }
+        .menu a:hover { color: var(--laranja); border-color: var(--laranja); }
+        .menu .so-mobile { display: none; }
+
+        .conta { display: flex; align-items: stretch; }
+        .acesso {
+            display: flex;
+            align-items: center;
+            padding: 0 22px;
+            border-left: 1px solid var(--borda);
+        }
+        .acesso a {
+            display: inline-flex;
+            align-items: center;
+            padding: 9px 22px;
+            border: 2px solid var(--laranja);
+            border-radius: 12px;
+            color: var(--laranja-escuro);
+            font-weight: 800;
+            text-decoration: none;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .acesso a:hover { background: var(--laranja); color: var(--branco); }
+
+        .perfil {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 30px;
+            background: var(--laranja);
+            color: var(--branco);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.05rem;
+            transition: background-color 0.2s;
+        }
+        .perfil:hover { background: var(--laranja-escuro); }
+        .perfil svg { width: 26px; height: 26px; }
+
+        .botao-menu {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 56px;
+            border: none;
+            background: transparent;
+            color: var(--tinta);
+            cursor: pointer;
+        }
+        .botao-menu svg { width: 28px; height: 28px; }
+
+        a:focus-visible, button:focus-visible {
+            outline: 3px solid var(--tinta);
+            outline-offset: 3px;
+        }
+
+        .secao {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 72px 24px;
+        }
+        .secao h2 { font-size: clamp(1.9rem, 4vw, 2.6rem); color: var(--laranja); margin-bottom: 20px; }
+        .texto { max-width: 66ch; font-size: 1.08rem; }
+        .texto p { margin: 0 0 16px; }
+        .texto .destaque { font-weight: 700; color: var(--verde); }
+
+        .faixa {
+            padding: 64px 24px;
+            text-align: center;
+        }
+        .faixa h2 { font-size: clamp(1.8rem, 4vw, 2.5rem); margin-bottom: 22px; }
+        .faixa-clara { background: var(--laranja-claro); }
+        .faixa-clara h2 { color: var(--tinta); }
+        .faixa-verde { background: var(--verde); color: var(--branco); }
+
+        .botao {
+            display: inline-block;
+            padding: 14px 40px;
+            border-radius: 14px;
+            background: var(--laranja);
+            color: var(--branco);
+            font-family: "Lilita One", "Arial Black", Impact, sans-serif;
+            font-size: 1.4rem;
+            text-decoration: none;
+            transition: background-color 0.2s, transform 0.15s;
+        }
+        .botao:hover { background: var(--laranja-escuro); transform: translateY(-1px); }
+        .botao-branco { background: var(--branco); color: var(--verde); }
+        .botao-branco:hover { background: var(--laranja-claro); }
+
+        .rodape {
+            background: var(--tinta);
+            color: #F6E7DC;
+            padding: 56px 24px 28px;
+        }
+        .rodape-grade {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.4fr 1fr 1fr;
+            gap: 36px;
+        }
+        .rodape h3 { font-size: 1.2rem; color: var(--branco); margin-bottom: 12px; }
+        .rodape ul { list-style: none; margin: 0; padding: 0; }
+        .rodape li { margin-bottom: 8px; }
+        .rodape a { text-decoration: none; }
+        .rodape a:hover { color: #FFB27F; text-decoration: underline; }
+        .rodape .logo { width: 64px; height: 64px; margin-bottom: 10px; }
+        .rodape p { margin: 0; max-width: 34ch; }
+        .rodape-fim {
+            max-width: 1000px;
+            margin: 36px auto 0;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.18);
+            font-size: 0.92rem;
+            color: #D9BFAE;
+        }
+
+
+        @media (max-width: 960px) {
+            .marca-lema { display: none; }
+            .menu { gap: 24px; }
+        }
+
+        @media (max-width: 820px) {
+            .botao-menu { display: flex; order: 3; }
+            .marca { flex: 1; padding: 0 14px; }
+            .acesso { display: none; }
+            .perfil { padding: 0 18px; order: 2; }
+            .perfil span { display: none; }
+            .conta { order: 2; }
+
+            .menu {
+                position: absolute;
+                top: var(--altura-topo);
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0;
+                background: var(--branco);
+                border-bottom: 1px solid var(--borda);
+                display: none;
+            }
+            .menu.aberto { display: flex; }
+            .menu a { padding: 16px 24px; border-bottom: 1px solid var(--borda); }
+            .menu .so-mobile { display: block; }
+
+            .rodape-grade { grid-template-columns: 1fr; }
+            .secao { padding: 56px 20px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; }
+        }
+
+
+        .menu a.ativo { color: var(--laranja); border-color: var(--laranja); }
+
+        .topo-pagina {
+            position: relative;
+            padding: 48px 24px 60px;
+            margin-bottom: 20px;
+            text-align: center;
+            background: var(--laranja-hero);
+            color: var(--branco);
+        }
+        .topo-pagina::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -19px;
+            height: 20px;
+            background: radial-gradient(circle at 20px 0, var(--laranja-hero) 19px, transparent 20px) 0 0 / 40px 20px repeat-x;
+        }
+        .topo-pagina h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); letter-spacing: 0.5px; }
+        .topo-pagina p { margin: 8px 0 0; font-size: 1.15rem; font-weight: 700; }
+
+        .secao-curta { padding-top: 40px; }
+
+        .filtros {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+        .filtros input, .filtros select { flex: 1 1 200px; }
+        .filtros button { flex: 0 0 auto; }
+
+        .grade {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 24px;
+        }
+
+        .cartao-item {
+            display: flex;
+            flex-direction: column;
+            border: 2px solid var(--borda);
+            border-radius: 20px;
+            overflow: hidden;
+            background: var(--branco);
+            text-decoration: none;
+            transition: border-color 0.2s, transform 0.15s;
+        }
+        a.cartao-item:hover { border-color: var(--laranja); transform: translateY(-2px); }
+        .cartao-item img, .cartao-item .sem-foto {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            background: var(--laranja-claro);
+        }
+        .cartao-item .sem-foto { display: grid; place-items: center; }
+        .cartao-item .sem-foto svg { width: 72px; height: 72px; opacity: 0.5; }
+        .cartao-corpo { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+        .cartao-corpo h3 { font-size: 1.35rem; }
+        .cartao-corpo p { margin: 0; color: var(--tinta-suave); }
+
+        .preco {
+            font-family: "Lilita One", "Arial Black", Impact, sans-serif;
+            font-size: 1.5rem;
+            color: var(--verde);
+        }
+
+        .etiqueta {
+            align-self: flex-start;
+            padding: 2px 12px;
+            border-radius: 999px;
+            background: var(--laranja-claro);
+            color: var(--laranja-escuro);
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .vazio {
+            padding: 40px 24px;
+            border: 2px dashed var(--borda);
+            border-radius: 20px;
+            text-align: center;
+            color: var(--tinta-suave);
+        }
+
+        .painel {
+            border: 2px solid var(--borda);
+            border-radius: 24px;
+            padding: 28px;
+        }
+
+        .campo { margin-bottom: 18px; }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid var(--borda);
+            border-radius: 12px;
+            background: var(--branco);
+            color: var(--tinta);
+            font: inherit;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        textarea { min-height: 110px; resize: vertical; }
+        input::placeholder, textarea::placeholder { color: #B79A88; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--laranja); }
+
+        button.botao { border: 2px solid transparent; cursor: pointer; font-size: 1.25rem; padding: 12px 32px; }
+        button.botao:disabled { opacity: 0.6; cursor: wait; }
+        button:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+
+        .mensagem {
+            margin: 0 0 20px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+        .mensagem-erro { background: #FDECEA; color: #B3261E; }
+        .mensagem-ok { background: #E8F5E9; color: var(--verde); }
+
+        @media (max-width: 820px) {
+            .topo-pagina { padding: 36px 20px 48px; }
+            .painel { padding: 22px 18px; }
+        }
+
+        .acoes {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+        .acoes form { margin: 0; }
+
+        .acoes .botao, .barra-titulo .botao {
+            border: 2px solid transparent;
+            font-size: 1.25rem;
+            line-height: 1.25;
+            padding: 12px 32px;
+        }
+
+        .botao.botao-contorno {
+            background: var(--branco);
+            color: var(--laranja);
+            border: 2px solid var(--laranja);
+        }
+        .botao.botao-contorno:hover { background: var(--laranja-claro); }
+
+        .botao.botao-perigo { background: #B3261E; }
+        .botao.botao-perigo:hover { background: #8C1D18; }
+
+        .botao.botao-pequeno { font-size: 1rem; line-height: 1.25; padding: 8px 20px; }
+
+        .painel-estreito { max-width: 640px; margin: 0 auto; }
+        .painel h2 { font-size: 1.7rem; color: var(--laranja); margin-bottom: 18px; }
+
+        .barra-titulo {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .barra-titulo h2 { font-size: 1.9rem; }
+
+        .dados { margin: 0 0 20px; }
+        .dados div { padding: 10px 0; border-bottom: 1px solid var(--borda); }
+        .dados div:last-child { border-bottom: none; }
+        .dados dt { font-weight: 700; font-size: 0.9rem; color: var(--tinta-suave); }
+        .dados dd { margin: 2px 0 0; font-size: 1.05rem; }
+
+        .ajuda { margin: 6px 0 0; font-size: 0.9rem; color: var(--tinta-suave); }
+
+        .linha-campos {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .voltar-link { display: inline-block; margin-top: 28px; font-weight: 700; }
+
+        @media (max-width: 820px) {
+            .linha-campos { grid-template-columns: 1fr; }
+        }
+    </style>
+
+    {% block estilo %}{% endblock %}
+</head>
+<body>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <symbol id="logo-barraca" viewBox="0 0 80 80" fill="none" stroke-width="3.5"
+                stroke-linecap="round" stroke-linejoin="round">
+            <g style="stroke: var(--c1, #F25C05)">
+                <path d="M8 40 L14 27 H46 L52 40"/>
+                <path d="M8 40 q4.4 6 8.8 0 q4.4 6 8.8 0 q4.4 6 8.8 0 q4.4 6 8.8 0 q4.4 6 8.8 0"/>
+                <path d="M62 4 a10 10 0 0 1 10 10 c0 8-10 20-10 20 s-10-12-10-20 a10 10 0 0 1 10-10z"/>
+                <circle cx="62" cy="14" r="3.5"/>
+            </g>
+            <g style="stroke: var(--c2, #2E7D32)">
+                <path d="M12 47 V68 H48 V47"/>
+                <path d="M25 68 V56 H35 V68"/>
+                <path d="M52 68 C70 68 52 52 62 41" stroke-dasharray="0.1 7"/>
+            </g>
+        </symbol>
+    </svg>
+
+    {% set pagina = request.endpoint %}
+
+    <header class="topo">
+        <a class="marca" href="{{ url_for('front_page') }}" aria-label="Rota do Comerciante - página inicial">
+            <svg class="logo" aria-hidden="true"><use href="#logo-barraca"/></svg>
+            <span class="marca-nome">Rota do<br>Comerciante</span>
+        </a>
+
+        <nav class="menu" id="menu" aria-label="Navegação principal">
+            <a href="{{ url_for('produtos') }}" {% if pagina == 'produtos' %}class="ativo" aria-current="page"{% endif %}>Produtos</a>
+            <a href="{{ url_for('comerciantes') }}" {% if pagina in ['comerciantes', 'comerciante'] %}class="ativo" aria-current="page"{% endif %}>Comerciantes</a>
+            <a href="{{ url_for('mapa') }}" {% if pagina == 'mapa' %}class="ativo" aria-current="page"{% endif %}>Mapa</a>
+            {% if current_user.is_authenticated %}
+                <a class="so-mobile" href="{{ url_for('logout') }}">Sair</a>
+            {% else %}
+                <a class="so-mobile" href="{{ url_for('login') }}">Entrar</a>
+                <a class="so-mobile" href="{{ url_for('registrar') }}">Cadastrar-se</a>
+            {% endif %}
+        </nav>
+
+        <div class="conta">
+            <div class="acesso">
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('logout') }}">Sair</a>
+                {% else %}
+                    <a href="{{ url_for('registrar') }}">Cadastrar-se</a>
+                {% endif %}
+            </div>
+            <a class="perfil" href="{{ url_for('perfil') }}">
+                <span>Perfil</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>
+                </svg>
+            </a>
+        </div>
+
+        <button class="botao-menu" id="botao-menu" type="button"
+                aria-label="Abrir menu" aria-expanded="false" aria-controls="menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                 stroke-linecap="round" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16"/>
+            </svg>
+        </button>
+    </header>
+
+    <main>
+        {% block conteudo %}{% endblock %}
+    </main>
+
+    <footer class="rodape">
+        <div class="rodape-grade">
+            <div>
+                <svg class="logo logo-branca" aria-hidden="true"><use href="#logo-barraca"/></svg>
+                <h3>Rota do Comerciante</h3>
+                <p>Plataforma de apoio ao pequeno comércio e aos feirantes da nossa cidade.</p>
+            </div>
+            <div>
+                <h3>Navegar</h3>
+                <ul>
+                    <li><a href="/produtos">Produtos</a></li>
+                    <li><a href="/comerciantes">Comerciantes</a></li>
+                    <li><a href="/mapa">Mapa</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3>Junte-se a nós</h3>
+                <ul>
+                    <li><a href="/registrar">Cadastre sua banca</a></li>
+                    <li><a href="/login">Já tenho conta</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="rodape-fim">Projeto acadêmico em desenvolvimento.</div>
+    </footer>
+
+    <script>
+        const botao = document.getElementById("botao-menu");
+        const menu = document.getElementById("menu");
+        botao.addEventListener("click", () => {
+            const aberto = menu.classList.toggle("aberto");
+            botao.setAttribute("aria-expanded", aberto);
+        });
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block titulo %}Mapa{% endblock %}
+
+{% block cabecalho %}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block estilo %}
+    <style>
+        #mapa {
+            height: 560px;
+            border: 2px solid var(--borda);
+            border-radius: 24px;
+            z-index: 1;
+        }
+        .leaflet-popup-content { font-family: "Nunito", "Segoe UI", Arial, sans-serif; }
+        .leaflet-popup-content strong {
+            display: block;
+            font-family: "Lilita One", "Arial Black", Impact, sans-serif;
+            font-weight: 400;
+            font-size: 1.15rem;
+            color: var(--laranja);
+        }
+        .leaflet-popup-content a { color: var(--laranja-escuro); font-weight: 800; }
+
+        @media (max-width: 820px) {
+            #mapa { height: 440px; }
+        }
+    </style>
+{% endblock %}
+
+{% block conteudo %}
+    <section class="topo-pagina">
+        <h1>Mapa</h1>
+        <p>Veja quem vende perto de você.</p>
+    </section>
+
+    <section class="secao secao-curta">
+        {% if not pontos %}
+            <div class="vazio" style="margin-bottom: 24px;">
+                Nenhuma banca marcou a localização ainda.
+            </div>
+        {% endif %}
+
+        <div id="mapa" role="region" aria-label="Mapa das bancas"></div>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script id="dados-mapa" type="application/json">{{ pontos|tojson }}</script>
+    <script>
+        const pontos = JSON.parse(document.getElementById("dados-mapa").textContent);
+
+        const mapa = L.map("mapa").setView([-7.2306, -39.4096], 14);
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: "&copy; OpenStreetMap"
+        }).addTo(mapa);
+
+        const marcadores = [];
+
+        pontos.forEach(function (ponto) {
+            const balao = document.createElement("div");
+
+            const nome = document.createElement("strong");
+            nome.textContent = ponto.nome;
+            balao.appendChild(nome);
+
+            const detalhes = [ponto.categoria, ponto.endereco,
+                              ponto.abertura + " às " + ponto.fechamento];
+
+            detalhes.forEach(function (texto) {
+                if (texto) {
+                    const linha = document.createElement("div");
+                    linha.textContent = texto;
+                    balao.appendChild(linha);
+                }
+            });
+
+            const link = document.createElement("a");
+            link.href = ponto.link;
+            link.textContent = "Ver banca e produtos";
+            balao.appendChild(link);
+
+            const marcador = L.marker([ponto.latitude, ponto.longitude])
+                .addTo(mapa)
+                .bindPopup(balao);
+
+            marcadores.push(marcador);
+        });
+
+        if (marcadores.length > 0) {
+            mapa.fitBounds(L.featureGroup(marcadores).getBounds().pad(0.2), { maxZoom: 16 });
+        }
+    </script>
+{% endblock %}

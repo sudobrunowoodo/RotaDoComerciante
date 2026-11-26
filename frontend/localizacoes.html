@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block titulo %}Minha localização{% endblock %}
+
+{% block conteudo %}
+    <section class="topo-pagina">
+        <h1>Minha localização</h1>
+        <p>Onde os clientes encontram a sua banca.</p>
+    </section>
+
+    <section class="secao secao-curta">
+        <div class="painel painel-estreito">
+            {% for loc in localizacoes %}
+                <dl class="dados">
+                    <div>
+                        <dt>Endereço</dt>
+                        <dd>{{ loc.endereco }}</dd>
+                    </div>
+                    <div>
+                        <dt>Horário</dt>
+                        <dd>
+                            {{ loc.hora_abertura }} às {{ loc.hora_fechamento }}
+                            {% if loc.hora_fechamento < loc.hora_abertura %}(dia seguinte){% endif %}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Coordenadas</dt>
+                        <dd>
+                            {{ loc.latitude }}, {{ loc.longitude }}
+                            <a href="https://www.openstreetmap.org/?mlat={{ loc.latitude }}&mlon={{ loc.longitude }}#map=18/{{ loc.latitude }}/{{ loc.longitude }}"
+                               target="_blank" rel="noopener">Ver no mapa</a>
+                        </dd>
+                    </div>
+                </dl>
+
+                <div class="acoes">
+                    <a class="botao" href="{{ url_for('editar_localizacao', id=loc.id) }}">Editar</a>
+
+                    <form action="{{ url_for('deletar_localizacao', id=loc.id) }}" method="post"
+                          onsubmit="return confirm('Apagar a localização da banca?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="botao botao-perigo" type="submit">Apagar</button>
+                    </form>
+                </div>
+            {% else %}
+                <div class="vazio" style="margin-bottom: 20px;">
+                    Você ainda não informou onde fica a sua banca.
+                </div>
+
+                <a class="botao" href="{{ url_for('registrar_localizacao') }}">Cadastrar localização</a>
+            {% endfor %}
+        </div>
+
+        <a class="voltar-link" href="{{ url_for('perfil') }}">← Voltar para o perfil</a>
+    </section>
+{% endblock %}

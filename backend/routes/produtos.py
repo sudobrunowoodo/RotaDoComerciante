@@ -1,21 +1,51 @@
 from flask import render_template, request, redirect, url_for, abort
 from db import db
 from flask_login import login_required, current_user
-from models import Produtos
-from validators import validar_produto
+from models import Produtos, Feirantes, Perfil_feirantes
+from validators import validar_produto, CATEGORIAS
 from config import app
 
 
 @app.route("/produtos")
-@login_required
 def produtos():
+
+    busca = request.args.get("busca", "").strip()
+    categoria = request.args.get("categoria", "").strip()
+
+    consulta = Produtos.query.join(Feirantes).outerjoin(
+        Perfil_feirantes,
+        Perfil_feirantes.feirante_id == Feirantes.id
+    ).filter(
+        Feirantes.status == "ativo"
+    )
+
+    if busca:
+        consulta = consulta.filter(Produtos.nome.ilike(f"%{busca}%"))
+
+    if categoria in CATEGORIAS:
+        consulta = consulta.filter(Perfil_feirantes.categoria == categoria)
+
+    lista = consulta.order_by(Produtos.nome).all()
+
+    return render_template(
+        "catalogo.html",
+        produtos=lista,
+        categorias=CATEGORIAS,
+        busca=busca,
+        categoria=categoria
+    )
+
+
+@app.route("/meus-produtos")
+@login_required
+def meus_produtos():
 
     lista = Produtos.query.filter_by(
         feirante_id=current_user.id
     ).order_by(Produtos.id).all()
 
     return render_template(
-        "produtos.html",
+        "meus_produtos.html",
         produtos=lista
     )
 
@@ -56,7 +86,7 @@ def registrar_produto():
         feirante_id=current_user.id,
         nome=nome,
         descricao=descricao or None,
-        preco=float(preco_texto.replace(",", ".")),
+        preco=round(float(preco_texto.replace(",", ".")), 2),
         foto=foto or None
     )
 
@@ -74,7 +104,7 @@ def registrar_produto():
             erro="Não foi possível cadastrar o produto."
         ), 500
 
-    return redirect(url_for("produtos"))
+    return redirect(url_for("meus_produtos"))
 
 
 @app.route("/produtos/editar/<int:id>", methods=["GET", "POST"])
@@ -126,7 +156,7 @@ def editar_produto(id):
 
     produto.nome = nome
     produto.descricao = descricao or None
-    produto.preco = float(preco_texto.replace(",", "."))
+    produto.preco = round(float(preco_texto.replace(",", ".")), 2)
     produto.foto = foto or None
 
     try:
@@ -141,7 +171,7 @@ def editar_produto(id):
             erro="Não foi possível alterar o produto."
         ), 500
 
-    return redirect(url_for("produtos"))
+    return redirect(url_for("meus_produtos"))
 
 
 @app.route("/produtos/deletar/<int:id>", methods=["POST"])
@@ -164,4 +194,4 @@ def deletar_produto(id):
         db.session.rollback()
         abort(500)
 
-    return redirect(url_for("produtos"))
+    return redirect(url_for("meus_produtos"))

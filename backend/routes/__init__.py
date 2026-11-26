@@ -1,1 +1,1 @@
-from routes import feirantes, produtos, localizacoes
+from routes import feirantes, produtos, localizacoes, comerciantes, mapa, perfil

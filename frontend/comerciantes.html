@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block titulo %}Comerciantes{% endblock %}
+
+{% block conteudo %}
+    <section class="topo-pagina">
+        <h1>Comerciantes</h1>
+        <p>Conheça quem está por trás de cada banca.</p>
+    </section>
+
+    <section class="secao secao-curta">
+        <form class="filtros" method="get" action="{{ url_for('comerciantes') }}">
+            <select name="categoria" aria-label="Categoria">
+                <option value="">Todas as categorias</option>
+                {% for item in categorias %}
+                    <option value="{{ item }}" {% if item == categoria %}selected{% endif %}>{{ item }}</option>
+                {% endfor %}
+            </select>
+
+            <button class="botao" type="submit">Filtrar</button>
+        </form>
+
+        {% if comerciantes %}
+            <div class="grade">
+                {% for feirante in comerciantes %}
+                    <a class="cartao-item" href="{{ url_for('comerciante', id=feirante.id) }}">
+                        <div class="cartao-corpo">
+                            {% if feirante.perfil %}
+                                <span class="etiqueta">{{ feirante.perfil.categoria }}</span>
+                                <h3>{{ feirante.perfil.nome_barraca }}</h3>
+                                <p>{{ feirante.perfil.descricao }}</p>
+                            {% else %}
+                                <h3>{{ feirante.nome }}</h3>
+                            {% endif %}
+
+                            {% if feirante.localizacao %}
+                                <p>📍 {{ feirante.localizacao.endereco }}</p>
+                                <p>🕒 {{ feirante.localizacao.hora_abertura }} às {{ feirante.localizacao.hora_fechamento }}</p>
+                            {% endif %}
+
+                            <p><strong>{{ feirante.produtos|length }}</strong> produto{{ "s" if feirante.produtos|length != 1 }}</p>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="vazio">
+                {% if categoria %}
+                    Nenhum comerciante nessa categoria.
+                    <a href="{{ url_for('comerciantes') }}">Ver todos</a>
+                {% else %}
+                    Ainda não há comerciantes cadastrados.
+                    <a href="{{ url_for('registrar') }}">Cadastre a sua banca!</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}
