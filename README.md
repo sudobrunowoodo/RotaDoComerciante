@@ -1,4 +1,4 @@
-# Rota do Comerciante — Backend
+# Rota do Comerciante
 
 API/servidor web em Flask para cadastro de feirantes, produtos e localizações.
 
