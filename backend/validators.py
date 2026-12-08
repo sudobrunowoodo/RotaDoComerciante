@@ -10,21 +10,23 @@ def limpar_cnpj(cnpj):
 
 def verificar_cnpj(cnpj):
 
+    cnpj = ''.join(filter(str.isdigit, cnpj))
+
     try:
         resposta = requests.get(
-            f'https://brasilapi.com.br/api/cnpj/v1/{cnpj}',
+            f'https://publica.cnpj.ws/cnpj/{cnpj}',
             timeout=10
         )
-    except requests.RequestException:
-        return None
 
-    if resposta.status_code == 200:
-        return resposta.json().get('descricao_situacao_cadastral') == 'ATIVA'
+        if resposta.status_code == 200:
+            dados = resposta.json()
 
-    if resposta.status_code in (400, 404):
+            return dados.get('estabelecimento', {}).get('situacao_cadastral') == 'Ativa'
+
         return False
 
-    return None
+    except requests.RequestException:
+        return False
 
 
 def validar_feirante(nome, email, senha, cnpj):
